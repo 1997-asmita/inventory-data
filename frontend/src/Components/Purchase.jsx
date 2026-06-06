@@ -12,12 +12,14 @@ const Purchase = ({ products, updatedProducts }) => {
   }
 
   return (
-    <div style={{ border: "2px solid white", width:"400px", padding:"50px" }}>
+    <div style={{ border: "2px solid white", width: "400px", padding: "50px" }}>
       <h2>Purchase</h2>
       <select value={productId} onChange={(e) => setProductId(e.target.value)}>
         <option>Select Product</option>
         {products.map((product) => (
-          <option value={product.id}>{product.name}</option>
+          <option key={product.id} value={product.id}>
+            {product.name}
+          </option>
         ))}
       </select>
       <br />
