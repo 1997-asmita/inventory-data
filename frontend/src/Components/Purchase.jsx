@@ -6,9 +6,29 @@ const Purchase = ({ products, updatedProducts }) => {
   const [productId, setProductId] = useState("");
 
   async function handlePurchase() {
-    await api.post("/purchase", { productId, quantity: Number(quantity) });
-    updatedProducts();
-    setQuantity("");
+    try {
+      if (!productId) {
+        alert("Please select a product");
+        return;
+      }
+
+      if (!quantity || Number(quantity) <= 0) {
+        alert("Please enter a valid quantity");
+        return;
+      }
+      const response = await api.post("/purchase", {
+        productId,
+        quantity: Number(quantity),
+      });
+
+      // alert(response.data.message);
+      updatedProducts();
+      setQuantity("");
+      setProductId("");
+    } catch (error) {
+      console.log("error in purchase:", error);
+      alert(error?.response?.data?.message || error?.message);
+    }
   }
 
   return (

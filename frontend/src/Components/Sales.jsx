@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import api from "../Apis/api";
 
 const Sales = ({ products, updatedProducts }) => {
@@ -7,22 +7,48 @@ const Sales = ({ products, updatedProducts }) => {
   const [discount, setDiscount] = useState("");
   const [result, setResult] = useState(null);
 
-  console.log("productId", productId);
+  useEffect(() => {
+    if (!productId || !quantity) return;
+
+    const timer = setTimeout(() => {
+      handleCheckout();
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [productId, quantity, discount]);
+
   async function handleCheckout() {
     try {
+      if (!productId) {
+        alert("Please select a product");
+        return;
+      }
+
+      if (!quantity || Number(quantity) <= 0) {
+        alert("Please enter a valid quantity");
+        return;
+      }
+
+      if (discount !== "" && Number(discount) < 0) {
+        alert("Discount cannot be negative");
+        return;
+      }
       const response = await api.post("/sales/checkout", {
         productId,
         quantity: Number(quantity),
         discount: Number(discount) || 0,
       });
 
+      console.log("response:", response);
       setResult(response.data);
+      // alert(response.data.message);
       setDiscount("");
       setQuantity("");
       setProductId("");
       updatedProducts();
     } catch (error) {
-      alert(error.response.data.message || error?.message);
+      console.log("error in checkout:", error);
+      alert(error?.response?.data?.message || error?.message);
     }
   }
 
@@ -59,6 +85,8 @@ const Sales = ({ products, updatedProducts }) => {
       <br />
       <br />
       <button onClick={handleCheckout}>Checkout</button>
+      <br />
+      <br />
       {result && (
         <div>
           <h2>Checkout Result</h2>

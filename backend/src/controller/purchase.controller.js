@@ -4,7 +4,21 @@ export const purchaseProduct = (req, res) => {
   try {
     const { productId, quantity } = req.body;
 
-    const product = products.find((item) => item.id === productId);
+    if (!productId || !quantity) {
+      return res.status(400).json({
+        message: "Please provide required fields: productId & quantity",
+      });
+    }
+
+    const qty = Number(quantity);
+
+    if (isNaN(qty) || qty <= 0) {
+      return res.status(400).json({
+        message: "Quantity must be greater than 0",
+      });
+    }
+
+    const product = products.find((item) => item.id === Number(productId));
 
     if (!product) {
       return res.status(404).json({
@@ -21,7 +35,7 @@ export const purchaseProduct = (req, res) => {
   } catch (error) {
     console.log("Error:", error);
     return res.status(500).json({
-      message: "Something went wrong",
+      message: error.message || "Something went wrong",
       error: error,
     });
   }
